@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: bypass-hub
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python architect.py
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 10000
+
+  - type: worker
+    name: bypass-bot
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: HUB_URL
+        fromService:
+          name: bypass-hub
+          type: web
+          property: host
+      - key: SERVER_INVITE
+        sync: false
+      - key: BOT_INVITE
+        sync: false
+      - key: WEBSITE_URL
+        sync: false
